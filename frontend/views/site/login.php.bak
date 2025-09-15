@@ -1,0 +1,134 @@
+<?php
+use yii\bootstrap5\ActiveForm;
+use yii\bootstrap5\Html;
+use yii\helpers\Url;
+
+$this->title = 'OBCS - Login';
+?>
+<title><?= Html::encode($this->title) ?></title>
+<style>
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+.login-page {
+    background: url('/images/login-bg.jpg') no-repeat center center fixed;
+    background-size: cover;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-card {
+    position: relative; contain ::before
+    width: 400px;
+    max-height: 90vh;
+    background: rgba(255,255,255,0.9);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+    z-index: 1; content above background
+}
+
+.login-page::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url("<?= Url::to('@web/img/doe-logo.jpg') ?>") no-repeat center center;
+    background-size: 100% auto; logo fits inside card
+    opacity: 0.07; faint watermark
+    border-radius: 15px; match card
+    z-index: -1; push behind content
+} 
+.login-card h1 {
+    font-weight: 600;
+    margin-bottom: 20px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+.login-links {
+    font-size: 0.9rem;
+    color: #555;
+    text-align: center;
+    margin-top: 10px;
+}
+
+.login-links a {
+    text-decoration: none;
+    color: #007bff;
+}
+
+.login-links a:hover {
+    text-decoration: underline;
+}
+
+.login-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom:0;
+}
+
+.login-header img {
+    width: 200px;
+    height: auto;
+    object-fit: contain;
+	 margin-bottom:-25px;
+}
+
+
+
+
+
+</style>
+
+<div class="login-page">
+    <div class="login-card">
+		<div class="login-header">
+			<img class="login-doe-logo" src="<?= Url::to('@web/img/login.png') ?>" alt="Logo"  />
+			
+		</div>
+
+        <?php if (Yii::$app->session->hasFlash('success')): ?>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <?= Yii::$app->session->getFlash('success') ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        <?php endif; ?>
+
+        <?php $form = ActiveForm::begin(['id' => 'login-form']); ?>
+            <?= $form->field($model, 'username')->textInput(['autofocus' => true]) ?>
+            <?= $form->field($model, 'password')->passwordInput() ?>
+
+            <div class="form-group">
+                <?= Html::submitButton('Login', ['class' => 'btn btn-primary w-100']) ?>
+            </div>
+
+            <div class="login-links">
+                <?= Html::a('Forgot Password?', ['site/request-password-reset']) ?><br>
+                Need new verification email? <?= Html::a('Resend', ['site/resend-verification-email']) ?><br>
+                <?= Html::a('Create Account', ['site/signup']) ?>
+            </div>
+        <?php ActiveForm::end(); ?>
+    </div>
+</div>
+
+<?php
+// In your view file
+$js = <<<JS
+setTimeout(function() {
+    $(".alert").fadeOut("slow");
+}, 3000); // 5000ms = 5 seconds
+JS;
+$this->registerJs($js);
+?>

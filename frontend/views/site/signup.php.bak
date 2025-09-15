@@ -1,0 +1,143 @@
+<?php
+
+/** @var yii\web\View $this */
+/** @var yii\bootstrap5\ActiveForm $form */
+/** @var \frontend\models\SignupForm $model */
+
+use yii\bootstrap5\Html;
+use yii\bootstrap5\ActiveForm;
+use yii\helpers\Url;
+$this->context->layout = 'blank'; // minimal layout
+$this->title = 'OBCS - Signup';
+?>
+<title><?= Html::encode($this->title) ?></title>
+<style>
+.site-signup::before {
+    content: '';
+    position: fixed; /* cover the whole viewport */
+    top: 0;
+    left: 0;
+    width: 100vw;   /* full viewport width */
+    height: 100vh;  /* full viewport height */
+    background: url("<?= Url::to('@web/img/doe-logo.jpg') ?>") no-repeat center center;
+    background-size: 60% auto; /* scale logo proportionally */
+    opacity: 0.09;  /* faint watermark */
+    z-index: 0;     /* behind everything */
+	pointer-events: none; /* allow clicks through */
+}
+
+/* .signup-card {
+    position: relative;
+    z-index: 1; 
+} */   //uncomment if you dont want transparent background, comment all succeeding css
+
+.signup-card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    background: transparent !important; /* fully transparent */
+    box-shadow: none;                   /* remove background shadow */
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-y: auto;
+    z-index: 1;
+}
+
+.card {
+    background: transparent !important; /* remove Bootstrap card bg */
+    border: none !important;            /* remove border */
+    box-shadow: none !important;        /* no shadow */
+}
+
+.card-header {
+    background: transparent !important; /* transparent header */
+    border: none !important;
+    color: #000; /* keep text readable */
+}
+
+.card-header h3 {
+    color: #000 !important; /* or a dark shade for readability */
+    font-weight: 600;
+}
+</style>
+<div class="site-signup d-flex justify-content-center align-items-center min-vh-100">
+    <div class="signup-card" style="max-width: 550px; width: 100%;">
+        
+        <!-- Back button aligned with card border -->
+        <div class="mb-2">
+            <?= Html::a('← Back to Login', ['site/login'], ['class' => 'btn btn-outline-secondary btn-sm']) ?>
+        </div>
+
+        <div class="card shadow-lg rounded-3">
+            <div class="card-header text-center bg-primary text-white">
+                <h3 class="mb-0"><?= Html::encode($this->title) ?></h3>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted text-center mb-4">
+                    Please fill out the following fields to create your account.
+                </p>
+
+                <?php $form = ActiveForm::begin([
+                    'options' => ['enctype' => 'multipart/form-data']
+                ]); ?>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <?= $form->field($model, 'username')->textInput([
+                            'autofocus' => true,
+                            'placeholder' => 'Choose a username'
+                        ]) ?>
+                    </div>
+
+                    <div class="col-12">
+                        <?= $form->field($model, 'email')->input('email', [
+                            'placeholder' => 'Your email address'
+                        ]) ?>
+                    </div>
+
+                    <div class="col-12">
+                        <?= $form->field($model, 'password')->passwordInput([
+                            'placeholder' => 'Create a strong password'
+                        ]) ?>
+                    </div>
+
+                    <div class="col-md-6">
+                        <?= $form->field($model, 'fullname')->textInput([
+                            'maxlength' => true,
+                            'placeholder' => 'Full name'
+                        ]) ?>
+                    </div>
+
+                    <div class="col-md-6">
+                        <?= $form->field($model, 'company')->textInput([
+                            'maxlength' => true,
+                            'placeholder' => 'Company name'
+                        ]) ?>
+                    </div>
+
+                    <div class="col-12">
+                        <?= $form->field($model, 'position')->textInput([
+                            'maxlength' => true,
+                            'placeholder' => 'Your position'
+                        ]) ?>
+                    </div>
+
+                    <div class="col-12">
+                        <?= $form->field($model, 'upload_authorization')->fileInput() ?>
+                        <div class="form-text">Upload authorization document (PDF only)</div>
+                    </div>
+                </div>
+
+                <div class="form-group mt-4 text-center">
+                    <?= Html::submitButton('Sign Up', [
+                        'class' => 'btn btn-lg btn-primary px-4',
+                        'name' => 'signup-button'
+                    ]) ?>
+                </div>
+
+                <?php ActiveForm::end(); ?>
+            </div>
+        </div>
+    </div>
+</div>

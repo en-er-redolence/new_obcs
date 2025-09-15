@@ -1,0 +1,182 @@
+<?php
+use yii\helpers\Html;
+use yii\widgets\ActiveForm;
+/** @var yii\web\View $this */
+/** @var frontend\models\ProjectedSales $model */
+/** @var yii\widgets\ActiveForm $form */
+?>
+
+<style>
+.gasoline-import-form {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.form-header {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: white;
+    padding: 1.5rem 2rem;
+    text-align: center;
+}
+
+.form-body {
+    padding: 2rem;
+}
+
+.form-section {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-left: 4px solid #4f46e5;
+}
+
+.form-control-clean {
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+
+.form-control-clean:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+}
+
+.form-label-simple {
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+}
+
+.btn-simple {
+    padding: 10px 24px;
+    border-radius: 6px;
+    font-weight: 500;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-simple {
+    background: #4f46e5;
+    color: white;
+}
+
+.btn-primary-simple:hover {
+    background: #3730a3;
+}
+
+.btn-secondary-simple {
+    background: #6b7280;
+    color: white;
+}
+
+.btn-secondary-simple:hover {
+    background: #4b5563;
+}
+
+.file-upload-area {
+    border: 2px dashed #d1d5db;
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+    background: #fafafa;
+    margin-top: 0.5rem;
+}
+
+.help-text {
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 13px;
+    color: #1e40af;
+    margin-top: 1rem;
+}
+</style>
+
+<div class="gasoline-import-form">
+    <div class="form-header">
+        <h4 class="mb-0">Gasoline Import Entry</h4>
+    </div>
+    
+    <div class="form-body">
+        <?php $form = ActiveForm::begin([
+            'options' => ['enctype' => 'multipart/form-data']
+        ]); ?>
+        
+        <div class="form-section">
+            <h6 class="text-secondary mb-3">Import Information</h6>
+            <div class="row g-3 align-items-end">
+                <div class="col-auto">
+                    <?= $form->field($model, 'year', [
+                        'options' => ['class' => 'mb-0'],
+                        'labelOptions' => ['class' => 'form-label-simple']
+                    ])->textInput([
+                        'maxlength' => 4,
+                        'class' => 'form-control form-control-clean text-center',
+                        'style' => 'width:100px;',
+                        'placeholder' => 'YYYY'
+                    ])->label('Year') ?>
+                </div>
+                
+                <div class="col-auto">
+                    <?= $form->field($model, 'quarter', [
+                        'options' => ['class' => 'mb-0'],
+                        'labelOptions' => ['class' => 'form-label-simple']
+                    ])->dropDownList(
+                        [1 => 'Q1', 2 => 'Q2', 3 => 'Q3', 4 => 'Q4'],
+                        [
+                            'prompt' => 'Select Quarter',
+                            'class' => 'form-control form-control-clean' . ($model->hasErrors('quarter') ? ' is-invalid' : ''),
+                        ]
+                    )->label('Quarter') ?>
+                </div>
+                
+                <div class="col-auto">
+                    <?= $form->field($model, 'gasoline_volume', [
+                        'options' => ['class' => 'mb-0'],
+                        'labelOptions' => ['class' => 'form-label-simple']
+                    ])->textInput([
+                        'data-type' => 'number',
+                        'maxlength' => 10,
+                        'class' => 'form-control form-control-clean text-end',
+                        'style' => 'width:160px;',
+                        'placeholder' => '0.00'
+                    ])->label('Import Volume (kL)') ?>
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-section">
+            <h6 class="text-secondary mb-3">Document Upload</h6>
+            <?= $form->field($model, 'upload_gasoline', [
+                'labelOptions' => ['class' => 'form-label-simple']
+            ])->fileInput([
+                'class' => 'form-control form-control-clean'
+            ])->label('Application Letter') ?>
+            
+            <div class="help-text">
+                <strong>Note:</strong> Please upload only the letter of application. You must still submit a hard copy 
+                of the complete application with all attachments.
+            </div>
+        </div>
+        
+        <div class="d-flex gap-2">
+            <?= Html::submitButton('Save', [
+                'class' => 'btn btn-primary-simple btn-simple'
+            ]) ?>
+            <?= Html::resetButton('Reset', [
+                'class' => 'btn btn-secondary-simple btn-simple',
+                'id' => 'btnReset'
+            ]) ?>
+        </div>
+        
+        <?php ActiveForm::end(); ?>
+    </div>
+</div>
