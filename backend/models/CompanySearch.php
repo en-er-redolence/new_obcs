@@ -17,8 +17,8 @@ class CompanySearch extends Company
     public function rules()
     {
         return [
-            [['id'], 'integer'],
-            [['company_code', 'company_name', 'company_address'], 'safe'],
+            [['id', 'client_type_fkid'], 'integer'],
+            [['company_code', 'company_name', 'company_address','expiration_date'], 'safe'],
         ];
     }
 
@@ -41,41 +41,35 @@ class CompanySearch extends Company
      */
     public function search($params, $formName = null)
     {
-        $query = Company::find();
+        $query = Company::find()
+            ->joinWith('assignedClientType'); // Corrected the join syntax
 
         // add conditions that should always apply here
-
-       /*  $dataProvider = new ActiveDataProvider([
+        $dataProvider = new ActiveDataProvider([
             'query' => $query,
-			
-        ]); */
-		
-		 $dataProvider = new ActiveDataProvider([
-			'query' => $query,
-			'pagination' => [
-				'pageSize' => 5,
-			],
-			'sort' => [
-				'defaultOrder' => ['id' => SORT_DESC], // use a real column from Company
-			],
-		]);
-
+            'pagination' => [
+                'pageSize' => 5, // Adjust based on your needs
+            ],
+            'sort' => [
+                'defaultOrder' => ['id' => SORT_DESC], // Default sorting by 'id'
+            ],
+        ]);
 
         $this->load($params, $formName);
 
         if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
-            return $dataProvider;
+            return $dataProvider; // No results if validation fails
         }
 
-        // grid filtering conditions
+        // Grid filtering conditions for Company model
         $query->andFilterWhere([
             'id' => $this->id,
+            'client_type_fkid' => $this->client_type_fkid,
         ]);
 
         $query->andFilterWhere(['like', 'company_code', $this->company_code])
             ->andFilterWhere(['like', 'company_name', $this->company_name])
+			  ->andFilterWhere(['like', 'expiration_date', $this->expiration_date])
             ->andFilterWhere(['like', 'company_address', $this->company_address]);
 
         return $dataProvider;

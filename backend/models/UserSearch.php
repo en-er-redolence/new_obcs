@@ -15,7 +15,7 @@ class UserSearch extends User
     public function rules()
     {
         return [
-            [['id', 'status', 'created_at', 'updated_at', 'company_assignment_fkid'], 'integer'],
+            [['id', 'status', 'company_assignment_fkid'], 'integer'],
             [
                 [
                     'username', 'fullname', 'company', 'position', 'upload_authorization',

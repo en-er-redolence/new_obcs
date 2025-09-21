@@ -3,7 +3,7 @@
 namespace backend\models;
 
 use Yii;
-
+use backend\models\ClientType;
 /**
  * This is the model class for table "company".
  *
@@ -62,5 +62,11 @@ class Company extends \yii\db\ActiveRecord
 		}
 		throw new NotFoundHttpException('The requested company does not exist.');
 	}
+	
+	public function getAssignedClientType()
+	{
+		return $this->hasOne(ClientType::class, ['id' => 'client_type_fkid']);
+	}
+	
 	
 }

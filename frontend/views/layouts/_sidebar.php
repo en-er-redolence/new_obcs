@@ -84,6 +84,7 @@ if (!Yii::$app->user->isGuest): ?>
                     ],
                 ]) ?>
             <?php endif; ?>
+			
         </nav>
     </div>
 </aside>

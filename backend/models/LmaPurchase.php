@@ -83,5 +83,11 @@ class LmaPurchase extends \yii\db\ActiveRecord
 	{
 		return $this->hasOne(User::class, ['id' => 'input_by_fkid']);
 	}
+	
+	public function getOriginal()
+	{
+		return $this->hasOne(LmaPurchase::class, ['id' => 'original_id']);
+	}
+	
 
 }

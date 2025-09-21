@@ -62,14 +62,17 @@ class CalculatorController extends BaseController
 			
 		$reportLmaPurchases = LmaPurchase::find()
             ->where(['year' => $year, 'quarter' => $quarter, 'company_fkid' => $comp_assigned, 'is_approve' => '1'])
+			->andWhere(['in', 'status', [10, 20]])
             ->sum('lma_purchase_volume');
 		
 		$reportLmaFm = LmaFm::find()
             ->where(['year' => $year, 'quarter' => $quarter, 'company_fkid' => $comp_assigned, 'is_approve' => '1'])
+			->andWhere(['in', 'status', [10, 20]])
             ->sum('lma_fm_volume');
 		
 		$reportBioImport = BioethanolImports::find()
 			->where(['year' => $year, 'quarter' => $quarter, 'company_fkid' => $comp_assigned, 'is_approve' => '1'])
+			->andWhere(['in', 'status', [10, 20]])
 			->sum('import_volume');
 			
 		/* $reportInventory = Inventory::find()
@@ -82,10 +85,12 @@ class CalculatorController extends BaseController
 			
 		$reportGasImport = GasolineImport::find()
 			->where(['year' => $year, 'quarter' => $quarter, 'company_fkid' => $comp_assigned, 'is_approve' => '1'])
+			->andWhere(['in', 'status', [10, 20]])
 			->sum('gasoline_volume');
 		
 		$reportRefinery = Refinery::find()
 			->where(['year' => $year, 'quarter' => $quarter, 'company_fkid' => $comp_assigned, 'is_approve' => '1'])
+			->andWhere(['in', 'status', [10, 20]])
 			->sum('refinery_volume');
 			
 		

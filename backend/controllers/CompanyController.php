@@ -192,4 +192,37 @@ class CompanyController extends Controller
 
 		return $this->redirect(['index']);
 	}
+	
+	public function actionUpdateExpiration($id, $action)
+    {
+        $model = $this->findModel($id); // Find the company record
+        
+        if ($model) {
+            $expirationDate = strtotime($model->expiration_date); // Convert the expiration date to a timestamp
+
+            if ($action === 'add') {
+                // Add one year
+                $newExpirationDate = strtotime('+1 year', $expirationDate);
+            } elseif ($action === 'subtract') {
+                // Subtract one year
+                $newExpirationDate = strtotime('-1 year', $expirationDate);
+            } else {
+                return $this->asJson(['status' => 'error', 'message' => 'Invalid action.']);
+            }
+
+            // Update the expiration date
+            $model->expiration_date = date('Y-m-d', $newExpirationDate);
+            if ($model->save()) {
+                return $this->asJson([
+                    'status' => 'success',
+                    'newExpirationDate' => Yii::$app->formatter->asDate($model->expiration_date),
+                ]);
+            } else {
+                return $this->asJson(['status' => 'error', 'message' => 'Failed to update expiration date.']);
+            }
+        } else {
+            throw new NotFoundHttpException('The requested company does not exist.');
+        }
+    }
+
 }

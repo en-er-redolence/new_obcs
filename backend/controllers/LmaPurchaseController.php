@@ -107,7 +107,7 @@ class LmaPurchaseController extends Controller
      * @return string|\yii\web\Response
      * @throws NotFoundHttpException if the model cannot be found
      */
-    public function actionUpdate($id)
+   /*  public function actionUpdate($id)
     {
         $model = $this->findModel($id);
 		
@@ -130,7 +130,36 @@ class LmaPurchaseController extends Controller
         return $this->render('update', [
             'model' => $model,
         ]);
+    } */
+	
+	 public function actionUpdate($id)
+    {
+        $model = $this->findModel($id);
+		
+        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) 
+		{
+			if ($model->is_approve == 1) 
+			{
+				$model->date_of_approval = Yii::$app->formatter->asDatetime(time(), 'php:Y-m-d H:i:s');
+				$model->status = 10;
+				
+			} elseif ($model->is_approve == 2) 
+			{
+				$model->date_of_rejection = Yii::$app->formatter->asDatetime(time(), 'php:Y-m-d H:i:s');
+				$model->status = 0;
+			}
+			
+           if ($model->save()) {
+				return $this->redirect(['view', 'id' => $model->id]);
+			}
+        }
+
+        return $this->render('amend', [
+            'model' => $model,
+        ]);
     }
+	
+	//public function actionAmend
 	public function actionReceiveApplication()
 	{
 		Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;

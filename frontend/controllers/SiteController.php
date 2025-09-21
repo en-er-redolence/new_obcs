@@ -19,60 +19,83 @@ use yii\web\UploadedFile;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use yii\base\InvalidArgumentException;
+use yii\captcha\CaptchaAction;
+use frontend\models\ChangePasswordForm;
 
+
+/* if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+} */
 class SiteController extends Controller
 {
     public $layout = 'main';
 
-    public function behaviors()
-    {
-        return [
-            'access' => [
-                'class' => AccessControl::class,
-                'rules' => [
-                    [
-                        'actions' => [
-                            'login', 'signup', 'error', 
-                            'request-password-reset', 'reset-password', 
-                            'verify-email', 'resend-verification-email'
-                        ],
-                        'allow' => true,
-                        'roles' => ['?'], // guests
-                    ],
-                    [
-                        'allow' => true,
-                        'roles' => ['@'], // logged-in users
-                    ],
-                ],
-            ],
-        ];
-    }
-
+   public function behaviors()
+	{
+		return [
+			'access' => [
+				'class' => AccessControl::class,
+				// 'only' => ['logout', 'captcha'],  // Remove this line
+				'rules' => [
+					[
+						'actions' => ['captcha'],
+						'allow' => true,
+						'roles' => ['?', '@'],  // Allow guests and logged-in users
+					],
+					[
+						'actions' => [
+							'login', 'signup', 'error', 
+							'request-password-reset', 'reset-password', 
+							'verify-email', 'resend-verification-email'
+						],
+						'allow' => true,
+						'roles' => ['?'], // guests
+					],
+					[
+						'allow' => true,
+						'roles' => ['@'], // logged-in users
+					],
+				],
+			],
+		];
+	}
     public function actions()
     {
         return [
             'error' => [
                 'class' => \yii\web\ErrorAction::class,
             ],
-            'captcha' => [
-                'class' => \yii\captcha\CaptchaAction::class,
-                'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null,
-            ],
+           /*  'captcha' => [
+                'class' => 'yii\captcha\CaptchaAction',
+				//'fixedVerifyCode' => 'testme',
+				 'minLength' => 4,
+                'maxLength' => 6,
+                'offset' => 4,
+                'height' => 50,
+                'width' => 150,
+                //'fixedVerifyCode' => YII_ENV_TEST ? 'testme' : null,
+            ], */
         ];
     }
 
     public function beforeAction($action)
 	{
+		// Skip checks for captcha action to avoid 403 errors
+		if ($action->id === 'captcha') {
+			return parent::beforeAction($action);
+		}
+
 		if (!Yii::$app->user->isGuest) {
-			// Reload user with company relation to ensure it's available
+			// Your existing user and company checks here...
+
 			$user = \common\models\User::find()
 				->with('companyAssigned')
 				->where(['id' => Yii::$app->user->id])
 				->one();
 
 			Yii::$app->user->identity = $user;
+			$role = $user->getRole();
 
-			// 1️⃣ Check user status
 			if ($user->status == 9) {
 				Yii::$app->user->logout();
 				Yii::$app->session->setFlash('error', 'Your account is inactive.');
@@ -83,15 +106,13 @@ class SiteController extends Controller
 				return $this->redirect(['login']);
 			}
 
-			// 2️⃣ Check if company is assigned
 			$company = $user->companyAssigned;
-			if (!$company) {
+			if (!$company && in_array($role, ['admin', 'superadmin'])) {
 				Yii::$app->user->logout();
 				Yii::$app->session->setFlash('error', 'No company assigned. Contact administrator.');
 				return $this->redirect(['login']);
 			}
 
-			// 3️⃣ Check if company is active
 			if ($company->is_active != 1) {
 				Yii::$app->user->logout();
 				Yii::$app->session->setFlash('error', 'Your assigned company is not active.');
@@ -121,7 +142,7 @@ class SiteController extends Controller
         ]);
     }
 
-	public function actionLogin()
+	/* public function actionLogin()
 	{
 		$this->layout = 'blank';
 
@@ -130,8 +151,16 @@ class SiteController extends Controller
 		}
 
 		$model = new \common\models\LoginForm();
-
-		if ($model->load(Yii::$app->request->post()) && $model->login()) {
+		
+		
+		$a = rand(1, 10);
+		$b = rand(1, 10);
+		Yii::$app->session->set('math_captcha_answer', $a + $b);
+			
+		$userInput = Yii::$app->request->post('math_captcha');
+        $correctAnswer = Yii::$app->session->get('math_captcha_answer');
+		
+		if (!$model->hasErrors() && $model->load(Yii::$app->request->post()) && $model->validate() && $model->login()) {
 			$user = Yii::$app->user->identity;
 			$role = $user->getRole();
 
@@ -168,7 +197,75 @@ class SiteController extends Controller
 		}
 
 		$model->password = '';
-		return $this->render('login', ['model' => $model]);
+		return $this->render('login', [
+					'model' => $model,
+					'captchaA' => $a,
+					'captchaB' => $b,
+				]);
+	} */
+	
+	public function actionLogin()
+	{
+		$this->layout = 'blank';
+
+		if (!Yii::$app->user->isGuest) {
+			return $this->redirect(['index']);
+		}
+
+		$model = new \common\models\LoginForm();
+
+		if (Yii::$app->request->isGet) {
+			// Generate new captcha numbers and store in session
+			$a = rand(1, 10);
+			$b = rand(1, 10);
+			Yii::$app->session->set('math_captcha_a', $a);
+			Yii::$app->session->set('math_captcha_b', $b);
+			Yii::$app->session->set('math_captcha_answer', $a + $b);
+		} else {
+			// For POST, retrieve a and b to re-display
+			$a = Yii::$app->session->get('math_captcha_a');
+			$b = Yii::$app->session->get('math_captcha_b');
+		}
+
+		if ($model->load(Yii::$app->request->post()) && $model->validate() && $model->login()) {
+			$user = Yii::$app->user->identity;
+			$role = $user->getRole();
+
+			if (in_array($role, ['admin', 'superadmin'])) {
+				return $this->redirect('/obcs/oimb-admin/site/index');
+			}
+
+			if ($role === 'client') {
+				$company = $user->companyAssigned;
+
+				if (!$company) {
+					Yii::$app->user->logout();
+					Yii::$app->session->setFlash('error', 'No company assigned. Contact administrator.');
+					return $this->redirect(['login']);
+				}
+
+				if ($company->is_active == 0) {
+					Yii::$app->user->logout();
+					Yii::$app->session->setFlash('error', 'Your assigned company is not active.');
+					return $this->redirect(['login']);
+				}
+
+				if ($company->expiration_date && strtotime($company->expiration_date) < time()) {
+					Yii::$app->user->logout();
+					Yii::$app->session->setFlash('error', 'Your company assignment has expired.');
+					return $this->redirect(['login']);
+				}
+			}
+
+			return $this->redirect(['index']);
+		}
+
+		$model->password = '';
+		return $this->render('login', [
+			'model' => $model,
+			'captchaA' => $a,
+			'captchaB' => $b,
+		]);
 	}
 
     public function actionLogout()
@@ -323,5 +420,24 @@ class SiteController extends Controller
     {
         $quarter = Yii::$app->request->get('quarter');
         // calculation logic here
+    }
+	
+	public function actionChangePassword()
+    {
+        $model = new ChangePasswordForm();
+        if ($model->load(Yii::$app->request->post()) && $model->validate()) {
+            $user = Yii::$app->user->identity;
+            $user->password_hash = Yii::$app->security->generatePasswordHash($model->newPassword);
+            if ($user->save()) {
+                Yii::$app->session->setFlash('success', 'Password changed successfully!');
+                return $this->redirect(['index']); // Redirect to user profile or another page
+            } else {
+                Yii::$app->session->setFlash('error', 'There was an error saving the new password.');
+            }
+        }
+
+        return $this->render('change-password', [
+            'model' => $model,
+        ]);
     }
 }

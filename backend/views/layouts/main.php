@@ -11,6 +11,7 @@ use yii\bootstrap5\Nav;
 use yii\bootstrap5\NavBar;
 use yii\helpers\Url;
 
+
 \hail812\adminlte3\assets\FontAwesomeAsset::register($this);
 \hail812\adminlte3\assets\AdminLteAsset::register($this);
 $this->registerCssFile('https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback');
@@ -32,6 +33,7 @@ $this->params['homeUrl'] = Url::to(['/site/index']);
     <?php $this->registerCsrfMetaTags() ?>
     <title><?= Html::encode($this->title) ?></title>
     <?php $this->head() ?>
+	
 </head>
 <body class="hold-transition sidebar-mini">
 <?php $this->beginBody() ?>
@@ -63,11 +65,29 @@ $this->params['homeUrl'] = Url::to(['/site/index']);
 						['label' => 'Login', 'url' => ['/site/login']],
 					];
 				} else {
-					$rightMenuItems = [
-						[
-							'label' => Yii::$app->user->identity->username,
+					 $rightMenuItems = [
+
+						// Fullscreen Icon
+						'<li class="nav-item">
+							<a href="#" class="nav-link" title="Toggle Fullscreen" onclick="toggleFullscreen(); return false;">
+								<i class="fas fa-expand"></i>
+							</a>
+						</li>',
+
+						// Logout Icon Button
+						'<li class="nav-item" style="margin-right: 20px;">
+							' . Html::beginForm(['/site/logout'], 'post') . '
+							<button type="submit" class="nav-link btn btn-link p-0" title="Sign Out" style="color: inherit;">
+								<i class="fas fa-sign-out-alt"></i>
+							</button>
+							' . Html::endForm() . '
+						</li>',
+
+						// User Dropdown
+						/* [
+							'label' => Html::encode(Yii::$app->user->identity->username),
 							'items' => [
-								['label' => '<div style="text-align:center; width: 100%;">Profile</div>', 'url' => ['/user/profile'], 'encode' => false,],
+								['label' => 'Profile', 'url' => ['/user/profile']],
 								'<div class="dropdown-divider"></div>',
 								[
 									'label' => Html::beginForm(['/site/logout'], 'post', ['class' => 'd-inline']) .
@@ -76,7 +96,8 @@ $this->params['homeUrl'] = Url::to(['/site/index']);
 									'encode' => false,
 								],
 							],
-						],
+							'encode' => false,
+						], */
 					];
 				}
 
@@ -112,7 +133,31 @@ $this->params['homeUrl'] = Url::to(['/site/index']);
     <!-- Main Footer -->
     <?= $this->render('footer') ?>
 </div>
-
+<?php
+$js = <<<JS
+function toggleFullscreen() {
+    const doc = document.documentElement;
+    if (!document.fullscreenElement) {
+        if (doc.requestFullscreen) {
+            doc.requestFullscreen();
+        } else if (doc.webkitRequestFullscreen) {
+            doc.webkitRequestFullscreen();
+        } else if (doc.msRequestFullscreen) {
+            doc.msRequestFullscreen();
+        }
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+            document.msExitFullscreen();
+        }
+    }
+}
+JS;
+$this->registerJs($js, \yii\web\View::POS_END);
+?>
 <?php $this->endBody() ?>
 </body>
 </html>

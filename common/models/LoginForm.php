@@ -9,6 +9,7 @@ class LoginForm extends Model
     public $username;
     public $password;
     public $rememberMe = true;
+    public $math_captcha;
 
     private $_user = null;
 
@@ -18,6 +19,8 @@ class LoginForm extends Model
             [['username', 'password'], 'required'],
             ['rememberMe', 'boolean'],
             ['password', 'validatePassword'],
+            ['math_captcha', 'required', 'message' => 'Please answer the CAPTCHA question.'],
+            ['math_captcha', 'validateMathCaptcha'],
         ];
     }
 
@@ -31,35 +34,33 @@ class LoginForm extends Model
                 return;
             }
 
-            // User status: 9 = inactive, 10 = active, 0 = rejected
             if ($user->status == 9) {
                 $this->addError($attribute, 'Your account is not yet activated.');
             } elseif ($user->status == 0) {
                 $this->addError($attribute, 'Your account has been rejected.');
             }
+        }
+    }
 
-            // Company validation
-            /* $company = $user->companyAssigned;
-            if (!$company) {
-                $this->addError($attribute, 'No company assigned. Contact administrator.');
-            } else {
-                if ($company->is_active != 1) {
-                    $this->addError($attribute, 'Your assigned company is not active.');
-                }
-
-                if ($company->expiration_date && strtotime($company->expiration_date) < time()) {
-                    $this->addError($attribute, 'Your company assignment has expired.');
-                }
-            } */
+    public function validateMathCaptcha($attribute, $params)
+    {
+        $answer = Yii::$app->session->get('math_captcha_answer');
+        if ((int)$this->$attribute !== (int)$answer) {
+            $this->addError($attribute, 'Incorrect answer to the CAPTCHA question.');
         }
     }
 
     public function login()
     {
         if ($this->validate()) {
+            // Clear captcha after successful login
+            Yii::$app->session->remove('math_captcha_answer');
+            Yii::$app->session->remove('math_captcha_a');
+            Yii::$app->session->remove('math_captcha_b');
+
             return Yii::$app->user->login(
                 $this->getUser(),
-                $this->rememberMe ? 3600*24*30 : 0
+                $this->rememberMe ? 3600 * 24 * 30 : 0
             );
         }
         return false;

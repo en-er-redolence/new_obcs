@@ -102,10 +102,12 @@ class GasolineImportController extends Controller
 			if ($model->is_approve == 1) 
 			{
 				$model->date_of_approval = Yii::$app->formatter->asDatetime(time(), 'php:Y-m-d H:i:s');
+				$model->status = 10;
 				
 			} elseif ($model->is_approve == 2) 
 			{
-				$model->date_of_rejection = Yii::$app->formatter->asDatetime(time(), 'php:Y-m-d H:i:s');	
+				$model->date_of_rejection = Yii::$app->formatter->asDatetime(time(), 'php:Y-m-d H:i:s');
+				$model->status = 0;				
 			}
 			
            if ($model->save()) {

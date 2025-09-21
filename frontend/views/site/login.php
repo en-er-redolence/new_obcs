@@ -2,6 +2,7 @@
 use yii\bootstrap5\ActiveForm;
 use yii\bootstrap5\Html;
 use yii\helpers\Url;
+use yii\captcha\Captcha;
 
 $this->title = 'OBCS - Login';
 ?>
@@ -230,7 +231,9 @@ html, body {
 				'class' => 'form-control',
 				'placeholder' => 'Enter your password'
 			]) ?>
-
+			 <!-- CAPTCHA field -->
+			<label>Solve: <?= $captchaA ?> + <?= $captchaB ?> = ?</label>
+				<?= $form->field($model, 'math_captcha')->textInput() ?>
             <div class="form-group">
                 <?= Html::submitButton('Login', ['class' => 'btn btn-primary']) ?>
             </div>

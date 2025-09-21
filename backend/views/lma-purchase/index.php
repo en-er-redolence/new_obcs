@@ -18,9 +18,11 @@ $this->title = 'LMA Purchases';
 $this->params['breadcrumbs'][] = $this->title;
 
 $statusLabels = [
-    0 => 'Pending',
-    1 => 'Approved',
-    2 => 'Rejected',
+    0 => 'Rejected',
+    9 => 'Pending',
+    10 => 'Approved',
+    20 => 'Amended',
+    21 => 'Cancelled',
 ];
 ?>
 <div class="lma-purchase-index">
@@ -38,7 +40,7 @@ $statusLabels = [
                 'filterModel' => $searchModel,
                 'tableOptions' => [
                     'class' => 'table table-bordered table-striped table-hover display dtr-inline',
-                    'id' => 'lma-table'
+                    'id' => 'amend-table'
                 ],
                 'pager' => [
                     'options' => ['class' => 'pagination justify-content-center'],
@@ -76,12 +78,12 @@ $statusLabels = [
                         'contentOptions' => ['style' => 'text-align:center;'],
                         'headerOptions' => ['style' => 'text-align:center;'],
                     ],
-                    [
+                   /*  [
                         'attribute' => 'year',
                         'format' => 'raw',
                         'contentOptions' => ['style' => 'text-align:center;'],
                         'headerOptions' => ['style' => 'text-align:center;'],
-                    ],
+                    ], */
                     [
                         'attribute' => 'date_received',
                         'format' => 'raw',
@@ -97,30 +99,100 @@ $statusLabels = [
                         'headerOptions' => ['style' => 'text-align:center;'],
                     ],
                     [
-                        'attribute' => 'is_approve',
-                        'value' => function ($model) use ($statusLabels) {
-                            return $statusLabels[$model->is_approve] ?? 'Unknown';
-                        },
-                        'filter' => $statusLabels,
-                        'contentOptions' => function ($model) {
-                            if ($model->is_approve == 1) {
-                                return ['style' => 'background-color:yellow; text-align:center; vertical-align:middle;'];
-                            } elseif ($model->is_approve == 2) {
-                                return ['style' => 'background-color:red; color:white; text-align:center; vertical-align:middle;'];
-                            }
-                            return ['style' => 'text-align:center; vertical-align:middle;'];
-                        },
-                        'headerOptions' => ['style' => 'text-align:center;'],
-                    ],
-                    [
+							'attribute' => 'status',
+							'format' => 'raw', // Allows rendering HTML like icons
+							'value' => function ($model) {
+								switch ($model->status) {
+									case 0:
+										return '<span class="badge" style="background-color:red; color:white;">
+													<i class="fas fa-times-circle me-1"></i> Rejected
+												</span>';
+									case 9:
+										return '<span class="badge" style="background-color:orange; color:white;">
+													<i class="fas fa-hourglass-half me-1"></i> Pending
+												</span>';
+									case 10:
+										return '<span class="badge" style="background-color:green; color:white;">
+													<i class="fas fa-check-circle me-1"></i> Approved
+												</span>';
+									case 20:
+										return '<span class="badge" style="background-color:#ffc107; color:black;">
+													<i class="fas fa-edit me-1"></i> Amended
+												</span>';
+									case 21:
+										return '<span class="badge" style="background-color:#6c757d; color:white;">
+													<i class="fas fa-ban me-1"></i> Cancelled
+												</span>';
+									default:
+										return '<span class="badge bg-secondary">Unknown</span>';
+								}
+							},
+							'filter' => [
+								0 => 'Rejected',
+								9 => 'Pending',
+								10 => 'Approved',
+								20 => 'Amended',
+								21 => 'Cancelled',
+							],
+							'contentOptions' => ['style' => 'text-align:center; vertical-align:middle;'],
+							'headerOptions' => ['style' => 'text-align:center;'],
+						],
+                    /* [
                         'class' => \yii\grid\ActionColumn::class,
-                        'template' => '{view} {update}',
+                        'template' => '{view} {amend}',
                         'urlCreator' => function ($action, \backend\models\LmaPurchase $model) {
                             return Url::toRoute([$action, 'id' => $model->id]);
                         },
                         'contentOptions' => ['style' => 'text-align:center; vertical-align:middle;'],
                         'headerOptions' => ['style' => 'text-align:center;'],
-                    ],
+                    ], */
+					
+					[
+						'class' => \yii\grid\ActionColumn::class,
+						'template' => '{view} {update} {amend}',
+						'buttons' => [
+							'view' => function ($url, $model, $key) {
+								return \yii\helpers\Html::a(
+									'<i class="fas fa-eye"></i> View',
+									['view', 'id' => $model->id],
+									[
+										'class' => 'btn btn-sm btn-primary',
+										'title' => 'View Details',
+										'data-toggle' => 'tooltip',
+									]
+								);
+							},
+							'update' => function ($url, $model, $key) {
+								return \yii\helpers\Html::a(
+									'<i class="fas fa-edit"></i> Update',
+									['update', 'id' => $model->id],
+									[
+										'class' => 'btn btn-sm btn-success ms-1',
+										'title' => 'Update Record',
+										'data-toggle' => 'tooltip',
+									]
+								);
+							},
+							/* 'amend' => function ($url, $model, $key) {
+								return \yii\helpers\Html::a(
+									'<i class="fas fa-pencil-alt"></i> Amend',
+									['amend', 'id' => $model->id],
+									[
+										'class' => 'btn btn-sm btn-warning ms-1',
+										'title' => 'Amend Record',
+										'data-toggle' => 'tooltip',
+									]
+								);
+							}, */
+						],
+						'visibleButtons' => [
+							'view' => fn($model) => true,
+							'update' => fn($model) => $model->status == 9,
+							'amend' => fn($model) => $model->status == 10,
+						],
+						'contentOptions' => ['style' => 'text-align:center; vertical-align:middle;'],
+						'headerOptions'  => ['style' => 'text-align:center;'],
+					],
                 ],
             ]); ?>
         </div>

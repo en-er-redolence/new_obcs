@@ -19,7 +19,7 @@ class LmaPurchaseSearch extends LmaPurchase
         return [
             [['id', 'year', 'quarter', 'company_fkid', 'input_by_fkid', 'is_approve'], 'integer'],
             [['lma_purchase_volume'], 'number'],
-            [['upload_lma_purchase', 'date_of_filing', 'date_edited', 'ref_num', 'date_received', 'date_of_approval', 'date_of_rejection'], 'safe'],
+            [['upload_lma_purchase', 'date_of_filing', 'date_edited', 'ref_num', 'date_received', 'date_of_approval', 'date_of_rejection','status'], 'safe'],
         ];
     }
 
@@ -76,6 +76,7 @@ class LmaPurchaseSearch extends LmaPurchase
             'is_approve' => $this->is_approve,
             'date_of_approval' => $this->date_of_approval,
             'date_of_rejection' => $this->date_of_rejection,
+			'status' => $this->status,
         ]);
 
         $query->andFilterWhere(['like', 'upload_lma_purchase', $this->upload_lma_purchase])

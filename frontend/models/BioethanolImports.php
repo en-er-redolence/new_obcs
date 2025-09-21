@@ -25,7 +25,7 @@ use yii\web\UploadedFile;
 class BioethanolImports extends \yii\db\ActiveRecord
 {
 
-
+	//public $upload_import;
     /**
      * {@inheritdoc}
      */
@@ -45,8 +45,8 @@ class BioethanolImports extends \yii\db\ActiveRecord
             [['year', 'quarter', 'company_fkid', 'import_volume', 'upload_import', 'input_by_fkid', 'date_of_filing'], 'required'],
             [['year', 'quarter', 'company_fkid', 'input_by_fkid'], 'integer'],
             [['import_volume'], 'number'],
-            [['date_of_filing', 'date_edited', 'date_received', 'date_of_approval', 'date_of_rejection', 'is_approve'], 'safe'],
-            ['upload_import	', 'file', 'skipOnEmpty' => false, 'extensions' => 'pdf'],
+            [['date_of_filing', 'date_edited', 'date_received', 'date_of_approval', 'date_of_rejection', 'is_approve','status','original_id','amended_by'], 'safe'],
+            ['upload_import', 'file', 'skipOnEmpty' => false, 'extensions' => 'pdf'],
         ];
     }
 
@@ -82,4 +82,49 @@ class BioethanolImports extends \yii\db\ActiveRecord
 	{
 		return $this->hasOne(Company::class, ['id' => 'company_assignment_fkid']);
 	}
+	
+	   public function validateYearQuarter($attribute, $params)
+    {
+        if (!empty($this->year) && empty($this->quarter)) {
+            $this->addError('quarter', 'Quarter must be provided if Year is set.');
+        }
+        if (empty($this->year) && !empty($this->quarter)) {
+            $this->addError('year', 'Year must be provided if Quarter is set.');
+        }
+    }
+
+    public function beforeSave($insert)
+    {
+        if ($insert) {
+            $this->ref_num = self::generateReference(Yii::$app->user->identity->companyAssigned->company_code);
+        }
+
+        return parent::beforeSave($insert);
+    }
+
+    /**
+     * Generate a reference number in format: CompanyCode-GAS-YY-MM-xxxx
+     * Sequence resets every year.
+     */
+    public static function generateReference($companyCode)
+    {
+        $year = date('y');  // last 2 digits
+        $month = date('m'); // month with leading zero
+
+        $lastRef = self::find()
+            ->where(['like', 'ref_num', "$companyCode-BIO-$year"])
+            ->orderBy(['id' => SORT_DESC])
+            ->one();
+
+        if ($lastRef) {
+            $lastNumber = (int) substr($lastRef->ref_num, -4);
+            $nextNumber = $lastNumber + 1;
+        } else {
+            $nextNumber = 1;
+        }
+
+        $number = str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+
+        return "$companyCode-BIO-$year-$month-$number";
+    }
 }
