@@ -35,6 +35,11 @@ class SiteController extends BaseController
 						'roles' => ['?'], // Guests (non-logged-in users)
 						'actions' => ['index', 'dashboard', 'settings'], // Restrict guests from accessing these actions
 					],
+					 [
+                    'allow' => true,
+						'actions' => ['error'], // ✅ allow error page for everyone
+						'roles' => ['?', '@'],  // guests and logged-in
+					],
 				],
 			],
 		];

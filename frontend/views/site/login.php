@@ -11,184 +11,172 @@ $this->title = 'OBCS - Login';
 html, body {
     height: 100%;
     margin: 0;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .login-page {
-    background: url('/images/login-bg.jpg') no-repeat center center fixed;
-    background-size: cover;
-    height: 100vh;
+    //background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 20px;
     box-sizing: border-box;
+    overflow-y: auto;
+    position: relative;
+}
+
+.login-page::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+    pointer-events: none;
 }
 
 .login-card {
     width: 100%;
-    max-width: 400px;
-    background: rgba(255, 255, 255, 0.95);
-    border-radius: 15px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    max-width: 420px;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    border-radius: 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), 
+                0 0 0 1px rgba(255, 255, 255, 0.2);
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    position: relative;
+    z-index: 1;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.login-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2), 
+                0 0 0 1px rgba(255, 255, 255, 0.3);
 }
 
 .login-header {
     text-align: center;
-    padding: 20px 15px;
+    padding: 32px 20px 28px;
     background-color: #0000fe;
+    background: linear-gradient(135deg, #0000fe 0%, #3b3bff 100%);
     color: #fff;
+    position: relative;
+    overflow: hidden;
+}
+
+.login-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.1) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+}
+
+.login-card:hover .login-header::before {
+    transform: translateX(100%);
 }
 
 .login-header img {
-    width: 80px;
+    max-width: 85px;
+    width: 100%;
     height: auto;
-    margin-bottom: 10px;
-    opacity: 0.9;
+    margin-bottom: 16px;
+    opacity: 0.95;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.2));
+    transition: transform 0.3s ease;
+}
+
+.login-header:hover img {
+    transform: scale(1.05);
 }
 
 .login-header h3 {
-    font-size: 1.8rem;
+    font-size: 1.9rem;
     font-weight: 700;
-    margin: 10px 0 5px;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    margin: 12px 0 8px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
 }
 
 .login-header h4 {
-    font-size: 0.9rem;
+    font-size: 0.95rem;
     font-weight: 400;
     margin: 0;
     opacity: 0.9;
+    letter-spacing: 0.01em;
 }
 
 .login-form-container {
-    padding: 30px 25px;
+    padding: 36px 32px 44px;
 }
 
 .form-group {
-    margin-bottom: 20px;
+    margin-bottom: 24px;
+    position: relative;
 }
 
 .form-label {
     font-weight: 600;
-    color: #495057;
-    margin-bottom: 8px;
+    color: #374151;
+    margin-bottom: 10px;
     font-size: 0.9rem;
+    display: block;
+    letter-spacing: 0.01em;
 }
 
 .form-control {
-    border: 2px solid #e9ecef;
-    border-radius: 8px;
-    padding: 12px 15px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 14px 18px;
     font-size: 1rem;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
     width: 100%;
     box-sizing: border-box;
+    background-color: #fafafa;
+    position: relative;
 }
 
 .form-control:focus {
     border-color: #0000fe;
-    box-shadow: 0 0 0 3px rgba(0, 0, 254, 0.1);
+    box-shadow: 0 0 0 4px rgba(0, 0, 254, 0.08);
     outline: none;
+    background-color: #fff;
+    transform: translateY(-2px);
+}
+
+.form-control:hover {
+    border-color: #d1d5db;
+    background-color: #fff;
 }
 
 .btn-primary {
-    background-color: #0000fe;
+    background: linear-gradient(135deg, #0000fe 0%, #3b3bff 100%);
     border: none;
-    border-radius: 8px;
-    padding: 12px 20px;
+    border-radius: 12px;
+    padding: 15px 24px;
     font-weight: 600;
     font-size: 1rem;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
     width: 100%;
+    color: white;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    margin-top: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 254, 0.3);
 }
 
-.btn-primary:hover {
-    background-color: #0000cc;
-    transform: translateY(-1px);
-}
-
-.login-links {
-    font-size: 0.9rem;
-    color: #666;
-    text-align: center;
-    margin-top: 25px;
-    padding-top: 20px;
-    border-top: 1px solid #f0f0f0;
-}
-
-.login-links a {
-    text-decoration: none;
-    color: #0000fe;
-    font-weight: 500;
-    transition: color 0.2s ease;
-}
-
-.login-links a:hover {
-    color: #0000cc;
-    text-decoration: underline;
-}
-
-.alert {
-    border: none;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    padding: 15px;
-    font-weight: 500;
-}
-
-.alert-success {
-    background-color: #d4edda;
-    color: #155724;
-    border-left: 4px solid #28a745;
-}
-
-/* Mobile responsive */
-@media (max-width: 768px) {
-    .login-page {
-        padding: 15px;
-    }
-    
-    .login-card {
-        max-width: 350px;
-    }
-    
-    .login-header {
-        padding: 15px;
-    }
-    
-    .login-header h3 {
-        font-size: 1.5rem;
-    }
-    
-    .login-header h4 {
-        font-size: 0.8rem;
-    }
-    
-    .login-form-container {
-        padding: 25px 20px;
-    }
-    
-    .login-header img {
-        width: 70px;
-    }
-}
-
-@media (max-width: 480px) {
-    .login-card {
-        max-width: 320px;
-    }
-    
-    .login-form-container {
-        padding: 20px 18px;
-    }
-    
-    .login-header {
-        padding: 12px;
-    }
-}
+.btn-primary::before {
+    content: '';
 </style>
 
 <div class="login-page">

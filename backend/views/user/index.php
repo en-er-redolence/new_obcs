@@ -279,7 +279,7 @@ $roleItems = ArrayHelper::map($roles, 'name', 'name'); // Creates [ 'roleName' =
                             [
                                 'class' => ActionColumn::className(),
                                 'header' => 'Actions',
-                                'template' => '<div class="btn-group btn-group-sm" role="group">{view} {update} {delete}</div>',
+                                'template' => '<div class="btn-group btn-group-sm" role="group">{view} {update} </div>',
                                 'buttons' => [
                                     'view' => function ($url, $model, $key) {
                                         return Html::a(
@@ -303,7 +303,7 @@ $roleItems = ArrayHelper::map($roles, 'name', 'name'); // Creates [ 'roleName' =
                                             ]
                                         );
                                     },
-                                    'delete' => function ($url, $model, $key) {
+                                    /* 'delete' => function ($url, $model, $key) {
                                         return Html::a(
                                             '<i class="fas fa-trash"></i>',
                                             $url,
@@ -315,7 +315,7 @@ $roleItems = ArrayHelper::map($roles, 'name', 'name'); // Creates [ 'roleName' =
                                                 'data-method' => 'post'
                                             ]
                                         );
-                                    },
+                                    }, */
                                 ],
                                 'urlCreator' => function ($action, User $model, $key, $index, $column) {
                                     return Url::toRoute([$action, 'id' => $model->id]);
@@ -327,7 +327,7 @@ $roleItems = ArrayHelper::map($roles, 'name', 'name'); // Creates [ 'roleName' =
                                     'style' => 'text-align: center; width: 120px;'
                                 ],
                             ],
-							[
+							/* [
 								'class' => ActionColumn::className(),
 								'header' => 'Moderate',
 								'template' => '{reject}',
@@ -363,9 +363,9 @@ $roleItems = ArrayHelper::map($roles, 'name', 'name'); // Creates [ 'roleName' =
 										}
 									},
 								],
-    // ... (rest of your ActionColumn configuration) ...
-    'visible' => $isAdmin,
-],
+								// ... (rest of your ActionColumn configuration) ...
+								'visible' => $isAdmin,
+							], */
                             /* [
                                 'class' => ActionColumn::className(),
                                 'header' => 'Moderate',

@@ -50,7 +50,7 @@ class LmaFmController extends Controller
 			$this->request->queryParams,
 			$company_assigned
 		);
-
+		$dataProvider->pagination->pageSize = 5;
 		return $this->render('index', [
 			'searchModel' => $searchModel,
 			'dataProvider' => $dataProvider,

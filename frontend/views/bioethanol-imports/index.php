@@ -126,7 +126,7 @@ $this->params['breadcrumbs'][] = $this->title;
                                 ],
                             ],
                             [
-                                'attribute' => 'is_approve',
+                                /* 'attribute' => 'is_approve',
                                 'label' => 'Status',
                                 'format' => 'html',
                                 'value' => function ($model) {
@@ -141,7 +141,45 @@ $this->params['breadcrumbs'][] = $this->title;
                                 ],
                                 'headerOptions' => [
                                     'style' => 'text-align: center; width: 120px;'
-                                ],
+                                ], */
+								
+								'attribute' => 'status',
+								'format' => 'raw', // Allows rendering HTML like icons
+								'value' => function ($model) {
+									switch ($model->status) {
+										case 0:
+											return '<span class="badge" style="background-color:red; color:white;">
+														<i class="fas fa-times-circle me-1"></i> Rejected
+													</span>';
+										case 9:
+											return '<span class="badge" style="background-color:orange; color:white;">
+														<i class="fas fa-hourglass-half me-1"></i> Pending
+													</span>';
+										case 10:
+											return '<span class="badge" style="background-color:green; color:white;">
+														<i class="fas fa-check-circle me-1"></i> Approved
+													</span>';
+										case 20:
+											return '<span class="badge" style="background-color:#ffc107; color:black;">
+														<i class="fas fa-edit me-1"></i> Amended
+													</span>';
+										case 21:
+											return '<span class="badge" style="background-color:#6c757d; color:white;">
+														<i class="fas fa-ban me-1"></i> Cancelled
+													</span>';
+										default:
+											return '<span class="badge bg-secondary">Unknown</span>';
+									}
+								},
+								'filter' => [
+									0 => 'Rejected',
+									9 => 'Pending',
+									10 => 'Approved',
+									20 => 'Amended',
+									21 => 'Cancelled',
+								],
+								'contentOptions' => ['style' => 'text-align:center; vertical-align:middle;'],
+								'headerOptions' => ['style' => 'text-align:center;'],
                             ],
                             [
                                 'class' => 'yii\grid\ActionColumn',
@@ -189,10 +227,10 @@ $this->params['breadcrumbs'][] = $this->title;
                                 ],
                                 'visibleButtons' => [
                                     'update' => function ($model) {
-                                        return $model->is_approve == 0; // Only show for pending records
+                                        return $model->status == 9; // Only show for pending records
                                     },
                                     'delete' => function ($model) {
-                                        return $model->is_approve == 0; // Only show for pending records
+                                        return $model->status == 9; // Only show for pending records
                                     },
                                 ],
                                 'contentOptions' => [

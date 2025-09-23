@@ -7,6 +7,44 @@ use backend\models\Company;
 /** @var yii\web\View $this */
 /** @var backend\models\User $model */
 /** @var yii\widgets\ActiveForm $form */
+use yii\web\JsExpression;
+
+$checkUrl = Url::to(['user/check-company-users']);
+$rejectUrl = Url::to(['user/reject', 'id' => $model->id]);
+
+$script = <<<JS
+// Pre-evaluation check for company user limit
+$('#company-dropdown').on('change', function() {
+    const companyId = $(this).val();
+    if (!companyId) return;
+    $.get('<?= $checkUrl ?>', {companyId: companyId}, function(data) {
+        if (data.count >= 5) {
+            alert('⚠️ Warning: This company already has 5 registered users.');
+        }
+    });
+});
+
+// Handle rejection modal
+$('#reject-btn').on('click', function(e){
+    e.preventDefault();
+    $('#rejectModal').show();
+});
+
+$('#send-rejection').on('click', function(){
+    const reason = $('#rejection-reason').val();
+    if (!reason.trim()) {
+        alert('Please provide a reason for rejection.');
+        return;
+    }
+    $.post('{$rejectUrl}', {reason: reason}, function(response){
+        alert(response.message);
+        if (response.success) {
+            location.reload();
+        }
+    });
+});
+JS;
+$this->registerJs($script);
 
 // Register custom CSS
 $this->registerCss("
@@ -408,17 +446,17 @@ $this->registerCss("
                     'disabled' => true
                 ]) ?>
                 
-                <?= $form->field($model, 'company_assignment_fkid')->dropDownList(
-                    ArrayHelper::map(
-                        Company::find()->orderBy('company_name')->all(),
-                        'id',
-                        'company_name'
-                    ),
-                    [
-                        'prompt' => 'Select Company',
-                        'class' => 'form-control'
-                    ]
-                ) ?>
+               <?= $form->field($model, 'company_assignment_fkid')->dropDownList(
+					ArrayHelper::map(
+						Company::find()->all(),
+						'id',
+						'company_name'
+					),
+					[
+						'prompt' => 'Select Company',
+						'id' => 'company-dropdown'
+					]
+				) ?>
             </div>
 
             <!-- Authorization File Download Section -->
@@ -443,9 +481,43 @@ $this->registerCss("
 
             <div class="form-actions">
                 <?= Html::submitButton('💾 Update User', ['class' => 'btn btn-success']) ?>
+				 
             </div>
+			<?php ActiveForm::end(); ?>
+			  <div class="form-actions">
+                
+				<!-- ✅ Reject button is separate -->
+				<?= Html::button('Reject User', [
+					'class' => 'btn btn-danger mt-3',
+					'onclick' => "
+						let reason = prompt('Reason for rejection:');
+						if(reason){
+							$.post('" . Url::to(['reject', 'id' => $model->id]) . "', {reason: reason})
+							.done(res => {
+								if(res.success){
+									alert(res.message);
+									window.location.href = '" . Url::to(['index']) . "';
+								} else {
+									alert(res.message);
+								}
+							})
+							.fail(() => alert('Request failed.'));
+						}
+					"
+				]) ?>
+            </div>
+				<!-- Rejection Modal -->
+			<div id="rejectModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; 
+				background:rgba(0,0,0,0.5); z-index:1000; text-align:center;">
+				<div style="background:#fff; border-radius:10px; display:inline-block; padding:20px; margin-top:10%;">
+					<h3>Reason for Rejection</h3>
+					<textarea id="rejection-reason" class="form-control" rows="4" placeholder="State the reason..."></textarea>
+					<br>
+					<button id="send-rejection" class="btn btn-primary">Send Email</button>
+					<button onclick="document.getElementById('rejectModal').style.display='none'" class="btn btn-secondary">Cancel</button>
+				</div>
+			</div>
             
-            <?php ActiveForm::end(); ?>
             
         <?php endif; ?>
     </div>

@@ -58,7 +58,7 @@ class GasolineImportController extends BaseController
             $this->request->queryParams,
             $company_assigned
         );
-
+		$dataProvider->pagination->pageSize = 5;
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,

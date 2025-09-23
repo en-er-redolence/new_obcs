@@ -32,6 +32,7 @@ class UserController extends Controller
                     'class' => VerbFilter::class,
                     'actions' => [
                         'delete' => ['POST'],
+						'reject' => ['POST'], 
                     ],
                 ],
                 'access' => [
@@ -153,7 +154,7 @@ class UserController extends Controller
 			'model' => $model,
 		]);
 	}
-	public function actionReject($id)
+	/* public function actionReject($id)
 	{
 		$model = $this->findModel($id);
 		$model->status = 0; // mark as rejected
@@ -163,7 +164,7 @@ class UserController extends Controller
 			Yii::$app->session->setFlash('error', 'Failed to reject user.');
 		}
 		return $this->redirect(['index']);
-	}
+	} */
     /**
      * Deletes an existing User model.
      * If deletion is successful, the browser will be redirected to the 'index' page.
@@ -275,5 +276,40 @@ class UserController extends Controller
             'model' => $model,
         ]);
     }
+	
+	//Count number of registered users under a company
+	public function actionCheckCompanyUsers($companyId)
+	{
+		Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+		$count = User::find()
+			->where(['company_assignment_fkid' => $companyId, 'status' => 10]) // approved status
+			->count();
+		return ['count' => $count];
+	}
+	
+	//reject registration function
+	public function actionReject($id)
+	{
+		Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+		$model = $this->findModel($id);
+		$reason = Yii::$app->request->post('reason');
+
+		if (!$reason) {
+			return ['success'=>false,'message'=>'Reason is required'];
+		}
+
+		$model->status = 0; // rejected status
+		$model->rejection_reason = $reason;
+		if ($model->save(false)) {
+			Yii::$app->mailer->compose()
+				->setTo($model->email)
+				->setSubject('Registration Rejected')
+				->setTextBody("Your registration has been rejected.\nReason: {$reason}")
+				->send();
+
+			return ['success'=>true,'message'=>'Rejection email sent successfully.'];
+		}
+		return ['success'=>false,'message'=>'Failed to reject user.'];
+	}
 
 }

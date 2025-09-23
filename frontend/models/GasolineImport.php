@@ -37,7 +37,7 @@ class GasolineImport extends ActiveRecord
             [['year', 'quarter', 'company_fkid', 'gasoline_volume', 'input_by_fkid', 'date_of_filing'], 'required'],
             [['year', 'quarter', 'company_fkid', 'input_by_fkid', 'is_approve'], 'integer'],
             [['gasoline_volume'], 'number'],
-            [['date_of_filing', 'date_edited', 'date_received', 'date_of_approval', 'date_of_rejection'], 'safe'],
+            [['date_of_filing', 'date_edited', 'date_received', 'date_of_approval', 'date_of_rejection','status'], 'safe'],
             [['ref_num'], 'string', 'max' => 255],
             [['is_approve'], 'default', 'value' => 0],
             [['date_edited', 'ref_num', 'date_received', 'date_of_approval', 'date_of_rejection'], 'default', 'value' => null],

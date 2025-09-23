@@ -47,7 +47,7 @@ class LmaPurchase extends \yii\db\ActiveRecord
             [['year', 'quarter', 'company_fkid', 'lma_purchase_volume', 'upload_lma_purchase', 'input_by_fkid', 'date_of_filing'], 'required'],
             [['year', 'quarter', 'company_fkid', 'input_by_fkid', 'is_approve'], 'integer'],
             [['lma_purchase_volume'], 'number'],
-            [['date_of_filing', 'date_edited', 'date_received', 'date_of_approval', 'date_of_rejection'], 'safe'],
+            [['date_of_filing', 'date_edited', 'date_received', 'date_of_approval', 'date_of_rejection','status'], 'safe'],
             //[['upload_lma_purchase', 'ref_num'], 'string', 'max' => 255],
 			['upload_lma_purchase', 'file', 'skipOnEmpty' => false, 'extensions' => 'pdf'],
         ];

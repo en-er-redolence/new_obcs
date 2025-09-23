@@ -19,7 +19,7 @@ class GasolineImportSearch extends GasolineImport
         return [
             [['id', 'year', 'quarter', 'company_fkid', 'input_by_fkid'], 'integer'],
             [['gasoline_volume'], 'number'],
-            [['upload_gasoline', 'date_of_filing', 'date_edited', 'ref_num', 'date_received', 'date_of_approval', 'date_of_rejection', 'is_approve'], 'safe'],
+            [['upload_gasoline', 'date_of_filing', 'date_edited', 'ref_num', 'date_received', 'date_of_approval', 'date_of_rejection', 'is_approve','status'], 'safe'],
         ];
     }
 
@@ -60,14 +60,18 @@ class GasolineImportSearch extends GasolineImport
 			// ... other filters here if needed
 			$query->andFilterWhere([
 				'id' => $this->id,
+				'status' => $this->status,
 				// Add other fields here
 			]);
-			
-			if ($this->is_approve === 'Y') {
+			$query->andFilterWhere(['like', 'year', $this->year]);
+			$query->andFilterWhere(['like', 'quarter', $this->quarter]);
+			$query->andFilterWhere(['like', 'ref_num', $this->ref_num]);
+			$query->andFilterWhere(['like', 'date_received', $this->date_received]);
+			/* if ($this->is_approve === 'Y') {
 				$query->andWhere(['is_approve' => 1]);
 			} elseif ($this->is_approve === 'N') {
 				$query->andWhere(['is_approve' => 0]);
-			}
+			} */
 			return $dataProvider;
     }
 }
